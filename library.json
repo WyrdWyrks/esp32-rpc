@@ -1,0 +1,29 @@
+{
+  "name": "esp32-rpc",
+  "version": "0.1.0",
+  "description": "Remote procedure calls for ESP32 over pluggable channels: Serial/any Stream, AsyncWebServer, or your own transport.",
+  "keywords": "rpc, esp32, json, msgpack, serial, webserver",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WyrdWyrks/esp32-rpc.git"
+  },
+  "authors": [
+    {
+      "name": "Blake Ballew",
+      "email": "blakeb130@gmail.com",
+      "url": "https://blake-ballew.github.io/",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bblanchon/ArduinoJson": "^7.0.0",
+    "esp32async/ESPAsyncWebServer": "^3.11.1"
+  },
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "headers": ["EspRpc.h", "RpcChannel.h", "StreamChannel.h", "WebServerRpc.h"],
+  "export": {
+    "exclude": [".pio", "test"]
+  }
+}
