@@ -1,6 +1,6 @@
 {
   "name": "esp32-rpc",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Remote procedure calls for ESP32 over pluggable channels: Serial/any Stream, AsyncWebServer, or your own transport.",
   "keywords": "rpc, esp32, json, msgpack, serial, webserver",
   "repository": {
