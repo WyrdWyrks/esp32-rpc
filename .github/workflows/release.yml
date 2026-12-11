@@ -1,0 +1,58 @@
+# Actions tab -> Release -> Run workflow, enter a version like 0.2.0.
+# Runs CI, sets the version in library.json, commits and tags vX.Y.Z on main,
+# then creates a GitHub release with notes generated from the commits since the last one.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 0.2.0 (a suffix like 0.2.0-beta.1 makes a pre-release)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check version
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run releases from main"; exit 1
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Version must look like 1.2.3 or 1.2.3-beta.1"; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::Tag v$VERSION already exists"; exit 1
+          fi
+
+      - name: Set version, commit and tag
+        run: |
+          # sed instead of jq so the rest of library.json keeps its formatting
+          sed -i -E '0,/"version":/s/("version": *")[^"]*"/\1'"$VERSION"'"/' library.json
+          test "$(jq -r .version library.json)" = "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || git commit -am "Release v$VERSION"
+          git tag "v$VERSION"
+          git push origin HEAD:main "v$VERSION"
+
+      - name: Create GitHub release
+        run: |
+          prerelease=""
+          [[ "$VERSION" == *-* ]] && prerelease="--prerelease"
+          gh release create "v$VERSION" --title "v$VERSION" --generate-notes $prerelease

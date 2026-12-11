@@ -3,7 +3,7 @@
 Remote procedure calls for ESP32 (Arduino framework). You register named functions, and requests reach them over one or more **channels**: Serial or any `Stream`, an `AsyncWebServer`, or a transport you write yourself.
 
 ```ini
-lib_deps = https://github.com/WyrdWyrks/esp32-rpc.git
+lib_deps = https://github.com/WyrdWyrks/esp32-rpc.git#v0.1.0   ; pin a release tag
 ```
 
 ## Usage
@@ -60,3 +60,16 @@ Function calls and channel changes all share one lock. So RPC functions never ru
 pio test -e native   # core unit tests on the host
 pio run -e esp32     # build examples/Basic
 ```
+
+CI runs both on every push to `main` and on every pull request.
+
+## Releasing
+
+Go to **Actions → Release → Run workflow** on `main` and enter a version such as `0.2.0`. The workflow:
+
+1. Runs CI.
+2. Sets the version in `library.json` and commits that to `main`.
+3. Tags the commit `v0.2.0`.
+4. Creates a GitHub release with notes generated from the commits since the last release.
+
+A version with a suffix, such as `0.2.0-beta.1`, is published as a pre-release.
