@@ -3,7 +3,7 @@
 Remote procedure calls for ESP32 (Arduino framework). You register named functions, and requests reach them over one or more **channels**: Serial or any `Stream`, an `AsyncWebServer`, or a transport you write yourself.
 
 ```ini
-lib_deps = https://github.com/WyrdWyrks/esp32-rpc.git#v0.1.0   ; pin a release tag
+lib_deps = https://github.com/WyrdWyrks/esp32-rpc.git#v1.0.0   ; pin a release tag
 ```
 
 ## Usage
